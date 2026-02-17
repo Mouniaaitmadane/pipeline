@@ -1,0 +1,79 @@
+<div class="main">
+  <!-- Kanban -->
+  <div class="pipeline">
+    <div class="column" *ngFor="let etape of etapes">
+      <h3 class="column-title">
+        {{ etape }}
+        <span class="column-count">
+          ({{ getCountByEtape(etape) }})
+        </span>
+      </h3>
+  
+      <!-- Cards -->
+      <div class="card" *ngFor="let p of getVisiblePipelines(etape)">
+        <b>{{ getPipelineName(p) }}</b>
+        <div class="pipeline-date">
+          {{ p.dateMiseAJour | date:'short' }}
+        </div>
+        <p>{{ p.commentaires }}</p>
+  
+        <div class="card-buttons">
+          <button *ngIf="p.etape === 'SIGNE'" [ngClass]="(p.client?.polices?.length ?? 0) > 0 
+                           ? 'btn btn-sm btn-success' 
+                           : 'btn btn-sm btn-secondary'">
+            {{ (p.client?.polices?.length ?? 0) > 0 ? 'avec contrat' : 'sans contrat' }}
+          </button>
+          <button *ngIf="p.etape !== 'SIGNE'" class="btn btn-sm btn-success" (click)="openModifier(p)">
+            <i class="fas fa-edit"></i> Modifier
+          </button>
+        </div>
+      </div>
+  
+      <!-- Voir plus / Voir moins -->
+      <button *ngIf="hasMoreThanFour(etape)" class="btn btn-success w-100" (click)="toggleEtape(etape)">
+        {{ expandedEtapes[etape] ? 'Voir moins' : 'Voir plus' }}
+      </button>
+  
+    </div>
+  </div>
+  
+  <!-- Modal -->
+  <div *ngIf="showModal" class="modal-overlay">
+    <div class="pipeline-modal">
+      <h3><i class="fas fa-edit"></i> Modifier Pipeline</h3>
+  
+      <form [formGroup]="form" (ngSubmit)="saveModifier()">
+  
+        <div class="form-group">
+          <label>Étape:</label>
+          <select formControlName="etape" class="form-control">
+            <option *ngFor="let e of editingPipeline.availableEtapes" [value]="e">
+              {{ e }}
+            </option>
+          </select>
+        </div>
+  
+        <div class="form-group">
+          <label>Commentaires:</label>
+          <select formControlName="commentaires" class="form-control">
+            <option *ngFor="let c of commentairesOptions[form.get('etape')?.value]" [value]="c">
+              {{ c }}
+            </option>
+          </select>
+        </div>
+  
+        <div class="modal-buttons">
+          <button class="btn btn-success" type="submit">
+            <i class="fas fa-check"></i> Enregistrer
+          </button>
+  
+          <button class="btn btn-secondary" type="button" (click)="cancelModifier()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+  
+      </form>
+    </div>
+  </div>
+
+</div>

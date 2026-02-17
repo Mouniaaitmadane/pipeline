@@ -1,0 +1,242 @@
+<div class="main">
+  <div class="container">
+  
+    <div class="header-actions">
+      <h2><i class="fas fa-users"></i> Liste des Prospects</h2>
+    </div>
+  
+    <!-- SEARCH + ACTIONS -->
+    <div class="mb-3 actions-bar d-flex justify-content-between align-items-center">
+  
+      <div class="left-actions d-flex">
+        <input type="text" class="form-control me-2" placeholder="Rechercher..." [formControl]="searchControl">
+  
+        <button class="btn" [ngClass]="selectedTypeFilter === 'particulier' ? 'btn-success':'btn-outline-primary'"
+          (click)="showParticulier()">
+          <i class="fas fa-user"></i> Prospects Particulier
+        </button>
+  
+        <button class="btn ms-1" [ngClass]="selectedTypeFilter === 'professionnel' ? 'btn-success':'btn-outline-success'"
+          (click)="showProfessionnel()">
+          <i class="fas fa-users"></i> Prospects Professionnel
+        </button>
+      </div>
+  
+      <div class="right-actions">
+        <button class="btn btn-primary" (click)="openAddPopup()">
+          <i class="fas fa-plus"></i> Ajouter Prospect
+        </button>
+      </div>
+  
+    </div>
+  
+    <!-- PARTICULIER TABLE -->
+    <table class="table table-bordered" *ngIf="selectedTypeFilter === 'particulier'">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>CIN</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Type Assurance</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of particulierProspects">
+          <td>{{ p.nom }}</td>
+          <td>{{ p.prenom }}</td>
+          <td>{{ p.cin }}</td>
+          <td>{{ p.telephone }}</td>
+          <td>{{ p.email }}</td>
+          <td>{{ p.typeAssurance }}</td>
+          <td>
+            <button class="btn btn-info btn-sm me-1" (click)="openEditPopup(p)">
+              <i class="fas fa-pencil-alt"></i> Modifier
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="deleteProspect(p.id)">
+              <i class="fas fa-trash-alt"></i> Supprimer
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  
+    <!-- PROFESSIONNEL TABLE -->
+    <table class="table table-bordered mt-3" *ngIf="selectedTypeFilter === 'professionnel'">
+      <thead>
+        <tr>
+          <th>Raison Sociale</th>
+          <th>RC</th>
+          <th>Ville</th>
+          <th>Adresse</th>
+          <th>Type Assurance</th>
+          <th>Nom Représentant</th>
+          <th>Prénom Représentant</th>
+          <th>Email Représentant</th>
+          <th>Téléphone Représentant</th>
+          <th>CIN Représentant</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of professionnelProspects">
+          <td>{{ p.raisonSociale }}</td>
+          <td>{{ p.rc }}</td>
+          <td>{{ p.ville }}</td>
+          <td>{{ p.adresse }}</td>
+          <td>{{ p.typeAssurance }}</td>
+          <td>{{ p.representant?.nom || '-' }}</td>
+          <td>{{ p.representant?.prenom || '-' }}</td>
+          <td>{{ p.representant?.email || '-' }}</td>
+          <td>{{ p.representant?.telephone || '-' }}</td>
+          <td>{{ p.representant?.cin || '-' }}</td>
+          <td>
+            <button class="btn btn-info btn-sm me-1" (click)="openEditPopup(p)">
+              <i class="fas fa-pencil-alt"></i> Modifier
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="deleteProspect(p.id)">
+              <i class="fas fa-trash-alt"></i> Supprimer
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  
+    <!-- PAGINATION -->
+    <div class="pagination mt-2 d-flex justify-content-center" *ngIf="totalPages > 1">
+      <button class="btn btn-outline-primary me-2" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
+        Précédent
+      </button>
+      <span class="align-self-center">
+        Page {{ currentPage + 1 }} / {{ totalPages }}
+      </span>
+      <button class="btn btn-outline-primary ms-2" [disabled]="currentPage + 1 >= totalPages"
+        (click)="changePage(currentPage + 1)">
+        Suivant
+      </button>
+    </div>
+  
+  </div>
+  
+  <!-- Popup Form -->
+  <div class="popup" *ngIf="isPopupOpen">
+    <div class="popup-content">
+      <h3>{{ isEditMode ? 'Modifier Prospect' : 'Ajouter Prospect' }}</h3>
+  
+      <form [formGroup]="prospectForm" (ngSubmit)="saveProspect()">
+  
+        <select formControlName="typeProspect" [disabled]="isEditMode" class="form-control mb-2">
+          <option *ngFor="let type of typesProspect" [value]="type">{{ type }}</option>
+        </select>
+  
+        <!-- Particulier Fields -->
+        <div *ngIf="currentTypeProspect === 'particulier'">
+  
+          <input type="text" formControlName="nom" placeholder="Nom" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('nom')?.touched && prospectForm.get('nom')?.invalid">
+            Le nom est obligatoire
+          </small>
+  
+          <input type="text" formControlName="prenom" placeholder="Prénom" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('prenom')?.touched && prospectForm.get('prenom')?.invalid">
+            Le prénom est obligatoire
+          </small>
+  
+          <input type="text" formControlName="telephone" placeholder="Téléphone" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('telephone')?.touched && prospectForm.get('telephone')?.invalid">
+            Le téléphone est obligatoire
+          </small>
+  
+          <input type="email" formControlName="email" placeholder="Email" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('email')?.touched && prospectForm.get('email')?.invalid">
+            Email invalide ou manquant
+          </small>
+  
+          <input type="text" formControlName="cin" placeholder="CIN" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('cin')?.touched && prospectForm.get('cin')?.invalid">
+            Le CIN est obligatoire
+          </small>
+        </div>
+  
+        <!-- Professionnel Fields -->
+        <div *ngIf="currentTypeProspect === 'professionnel'">
+  
+          <input type="text" formControlName="raisonSociale" placeholder="Raison Sociale" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('raisonSociale')?.touched && prospectForm.get('raisonSociale')?.invalid">
+            La raison sociale est obligatoire
+          </small>
+  
+          <input type="text" formControlName="rc" placeholder="RC" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('rc')?.touched && prospectForm.get('rc')?.invalid">
+            RC est obligatoire
+          </small>
+  
+          <input type="text" formControlName="ville" placeholder="Ville" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('ville')?.touched && prospectForm.get('ville')?.invalid">
+            La ville est obligatoire
+          </small>
+  
+          <input type="text" formControlName="adresse" placeholder="Adresse" class="form-control mb-1">
+          <small class="text-danger" *ngIf="prospectForm.get('adresse')?.touched && prospectForm.get('adresse')?.invalid">
+            L'adresse est obligatoire
+          </small>
+  
+          <h5>Représentant</h5>
+          <input type="text" formControlName="representantNom" placeholder="Nom" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('representantNom')?.touched && prospectForm.get('representantNom')?.invalid">
+            Nom du représentant obligatoire
+          </small>
+  
+          <input type="text" formControlName="representantPrenom" placeholder="Prénom" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('representantPrenom')?.touched && prospectForm.get('representantPrenom')?.invalid">
+            Prénom du représentant obligatoire
+          </small>
+  
+          <input type="text" formControlName="representantTelephone" placeholder="Téléphone" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('representantTelephone')?.touched && prospectForm.get('representantTelephone')?.invalid">
+            Téléphone du représentant obligatoire
+          </small>
+  
+          <input type="email" formControlName="representantEmail" placeholder="Email" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('representantEmail')?.touched && prospectForm.get('representantEmail')?.invalid">
+            Email du représentant invalide
+          </small>
+  
+          <input type="text" formControlName="representantCin" placeholder="CIN" class="form-control mb-1">
+          <small class="text-danger"
+            *ngIf="prospectForm.get('representantCin')?.touched && prospectForm.get('representantCin')?.invalid">
+            CIN du représentant obligatoire
+          </small>
+  
+        </div>
+  
+        <select formControlName="typeAssurance" class="form-control mb-2">
+          <option value="" disabled selected>-- Sélectionnez le type d'assurance --</option>
+          <option *ngFor="let type of typesAssurance" [value]="type">{{ type }}</option>
+        </select>
+        <small class="text-danger"
+          *ngIf="prospectForm.get('typeAssurance')?.touched && prospectForm.get('typeAssurance')?.invalid">
+          Veuillez sélectionner un type d'assurance
+        </small>
+  
+        <div class="popup-buttons">
+          <button class="btn btn-success me-2" type="submit">
+            <i class="fas fa-check"></i> {{ isEditMode ? 'Modifier' : 'Ajouter' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="closePopup()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </form>
+  
+    </div>
+  </div>
+</div>

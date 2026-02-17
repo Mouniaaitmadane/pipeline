@@ -1,0 +1,42 @@
+<div class="main">
+    <div class="dashboard">
+    
+        <!-- KPI CARDS -->
+        <div class="kpi-container">
+    
+            <div class="kpi-card">
+                <h3>Total Opportunités</h3>
+                <p>{{ totalOpportunites }}</p>
+            </div>
+    
+            <div class="kpi-card">
+                <h3>Total Signés</h3>
+                <p>{{ totalSignes }}</p>
+            </div>
+    
+            <div class="kpi-card">
+                <h3>Conversion Rate</h3>
+                <p>{{ conversionRate }}%</p>
+            </div>
+    
+    
+        </div>
+    
+        <!-- PIPELINE DISTRIBUTION -->
+        <div class="section">
+            <h2>Pipeline Distribution</h2>
+            <div *ngFor="let stage of pipelineDistribution | keyvalue">
+                {{ stage.key }} : {{ stage.value }}
+            </div>
+        </div>
+    
+        <!-- MONTHLY SIGNED -->
+        <div class="section">
+            <h2>Signed Contracts Per Month</h2>
+            <div *ngFor="let month of monthlySigned | keyvalue">
+                {{ month.key }} : {{ month.value }}
+            </div>
+        </div>
+    
+    </div>
+</div>
